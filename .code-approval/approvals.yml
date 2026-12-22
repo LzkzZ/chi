@@ -1,0 +1,43 @@
+version: 1
+mode: enforce
+run: sequential
+
+locals:
+  independent_human:
+    count: 1
+    from: [humans, "!pr/authors"]
+
+rules:
+  - purpose: "Documentation updates can be approved automatically."
+    paths: ["README.md", "docs/**"]
+    verdict:
+      code-approval: approves
+      seats: 1
+
+  - purpose: "Standard Go changes require two humans unless code review passes and risk is low."
+    paths: ["**", "!README.md", "!docs/**", "!.code-approval/**"]
+    verdict:
+      code-approval: comments
+      seats: 2
+    override:
+      - if: "code-approval/code_review = pass AND repo/change_risk <= low"
+        purpose: "Fast-track low-risk clean changes"
+        verdict:
+          code-approval: approves
+          seats: 1
+
+  - purpose: "Middleware changes require an independent human reviewer."
+    paths: ["middleware/**"]
+    advisory:
+      - "repo/change_risk"
+    verdict:
+      code-approval: comments
+      seats:
+        - "@independent_human"
+
+  - purpose: "Approval policy changes require an independent human reviewer."
+    paths: [".code-approval/**"]
+    verdict:
+      code-approval: comments
+      seats:
+        - "@independent_human"

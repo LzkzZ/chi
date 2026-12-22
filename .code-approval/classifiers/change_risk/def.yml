@@ -1,0 +1,16 @@
+version: 1
+description: "Assess operational and security risk of Go router/middleware changes."
+model: sonnet
+prompt: |
+  Review the Pull Request diff and rate the overall deployment and security risk.
+  - low: localized bugfix, docs, or test-only change with clear test coverage.
+  - medium: core routing refactor, performance optimization, or subtle URL handling change.
+  - high: breaking API change, security-sensitive middleware flaw, or missing tests on critical paths.
+outputs:
+  risk:
+    type: ordinal
+    values: [low, medium, high]
+tools: [code]
+budget:
+  time: 120
+  cost: 1.0
